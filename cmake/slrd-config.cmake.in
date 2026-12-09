@@ -1,3 +1,8 @@
 @PACKAGE_INIT@
 
+if (@SLRD_VULKAN_ENABLED@)
+    include (CMakeFindDependencyMacro)
+    find_dependency (Vulkan)
+endif ()
+
 include ("${CMAKE_CURRENT_LIST_DIR}/slrd-targets.cmake")

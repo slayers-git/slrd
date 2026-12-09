@@ -3,6 +3,8 @@
 cmake_minimum_required (VERSION 3.20)
 project (slrd VERSION 0.0.1)
 
+include (GNUInstallDirs)
+
 option (SLRD_DEBUG "Enable debug assertions" FALSE)
 option (SLRD_VULKAN_ENABLED "Enable vulkan backend" TRUE)
 option (SLRD_VULKAN_DEBUG "Enable vulkan debug layers" TRUE)
@@ -70,7 +72,7 @@ if (SLRD_DEBUG)
 endif ()
 
 configure_file (src/config.h.in
-    ${PROJECT_SOURCE_DIR}/include/slrd/config.hpp @ONLY)
+    ${PROJECT_BINARY_DIR}/generated/slrd/config.hpp @ONLY)
 
 add_library (slrd ${SRC})
 add_library (slrd::slrd ALIAS slrd)
@@ -78,10 +80,9 @@ add_library (slrd::slrd ALIAS slrd)
 target_include_directories (slrd PUBLIC
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/src> 
     $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include> 
+    $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/generated>
     $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
 )
-
-target_precompile_headers (slrd PRIVATE ${PCH})
 
 if (SLRD_VULKAN_ENABLED)
     if (SLRD_USE_VENDOR_VMA)
@@ -124,13 +125,15 @@ if (SLRD_VULKAN_ENABLED)
     add_library (vulkan_memory_allocator OBJECT src/vulkan/vma.cpp)
     target_include_directories (vulkan_memory_allocator PRIVATE ${SLRD_VMA_PATH})
     target_compile_options (vulkan_memory_allocator
-        PRIVATE -Wno-nullability-completeness)
+        PRIVATE $<$<CXX_COMPILER_ID:Clang>:-Wno-nullability-completeness>)
+    target_link_libraries (vulkan_memory_allocator PRIVATE Vulkan::Vulkan)
 
     add_library (xxhash OBJECT vendor/xxHash/xxhash.c)
     target_include_directories (xxhash PRIVATE vendor/xxHash)
+    target_include_directories (slrd PRIVATE vendor/xxHash)
 
     add_library (spirv_reflect OBJECT ${SLRD_SPIRV_REFLECT_PATH}/spirv_reflect.c)
-    target_include_directories (spirv_reflect PRIVATE ${SLRD_VMA_PATH})
+    target_include_directories (spirv_reflect PRIVATE ${SLRD_SPIRV_REFLECT_PATH})
 
     target_sources (slrd PRIVATE
         ${VULKAN_SRC}
@@ -148,7 +151,6 @@ if (SLRD_TESTS)
 endif ()
 
 if (SLRD_INSTALL)
-    include (GNUInstallDirs)
     include (CMakePackageConfigHelpers)
 
     configure_package_config_file (
@@ -175,6 +177,11 @@ if (SLRD_INSTALL)
         DIRECTORY "${PROJECT_SOURCE_DIR}/include/"
         DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
         FILES_MATCHING PATTERN "*.hpp"
+    )
+
+    install (
+        FILES "${PROJECT_BINARY_DIR}/generated/slrd/config.hpp"
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/slrd
     )
 
     install (
