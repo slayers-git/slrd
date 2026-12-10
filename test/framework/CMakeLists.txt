@@ -47,9 +47,10 @@ target_link_libraries (slrdframework
     imgui)
 
 include_directories (${PROJECT_SOURCE_DIR}/include)
-include_directories (${SDL2_INCLUDE_DIRS} ${IMGUI_PATH})
+include_directories (${SDL2_INCLUDE_DIRS} ${IMGUI_PATH} ${SLRD_GLM_INCLUDE})
 
 set (SLRD_FRAMEWORK_INCLUDE
     ${PROJECT_SOURCE_DIR}/include
     ${SDL2_INCLUDE_DIRS}
-    ${IMGUI_PATH} PARENT_SCOPE)
+    ${IMGUI_PATH}
+    ${SLRD_GLM_INCLUDE} PARENT_SCOPE)

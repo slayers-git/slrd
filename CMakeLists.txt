@@ -23,10 +23,12 @@ option (SLRD_RESOURCE_PROFILER "Enable the resource usage profiler" ON)
 option (SLRD_USE_VENDOR_VMA "Use bundled VMA" ON)
 option (SLRD_USE_VENDOR_SPIRV_REFLECT "Use bundled SPIRV-Reflect" ON)
 option (SLRD_USE_VENDOR_VOLK "Use bundled volk" ON)
+option (SLRD_USE_VENDOR_GLM "Use bundled glm" ON)
 
 set (SLRD_VMA_PATH "" CACHE PATH "Path to VulkanMemoryAllocator")
 set (SLRD_SPIRV_REFLECT_PATH "" CACHE PATH "Path to SPIRV-Reflect")
 set (SLRD_VOLK_PATH "" CACHE PATH "Path to volk")
+set (SLRD_GLM_PATH "" CACHE PATH "Path to glm (directory containing the glm/ headers)")
 
 set (SLRD_VERSION ${CMAKE_PROJECT_VERSION})
 

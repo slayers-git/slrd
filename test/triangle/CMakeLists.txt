@@ -11,6 +11,7 @@ set (GLSL_SRC
     ${PROJECT_SOURCE_DIR}/src/shaders/basic.frag)
 
 add_executable (slrdtriangle ${SRC})
+target_include_directories (slrdtriangle PRIVATE ${SLRD_GLM_INCLUDE})
 
 find_package (SDL2 REQUIRED)
 target_link_libraries (slrdtriangle

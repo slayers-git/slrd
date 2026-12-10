@@ -11,6 +11,7 @@ set (GLSL_SRC
     ${PROJECT_SOURCE_DIR}/src/shaders/cube.frag)
 
 add_executable (slrdcube ${SRC})
+target_include_directories (slrdcube PRIVATE ${SLRD_GLM_INCLUDE})
 
 find_package (SDL2 REQUIRED)
 target_link_libraries (slrdcube
