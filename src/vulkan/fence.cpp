@@ -4,7 +4,7 @@
 #include "vulkan/error.hpp"
 
 #include "device.hpp"
-#include <vulkan/vulkan_core.h>
+#include "compat.hpp"
 
 namespace slrd {
     int VKFence::init (VKDevice *device, bool signalled) {

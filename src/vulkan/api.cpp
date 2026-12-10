@@ -7,7 +7,7 @@
 #include <vector>
 
 #include "error.hpp"
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 #include "device.hpp"
 #include "commandqueue.hpp"
@@ -64,6 +64,12 @@ namespace slrd {
     }
 
     int VKAPI::init (const APIConfig& config) {
+#if SLRD_VULKAN_USE_VOLK
+        VkResult volkResult = volkInitialize ();
+        RETURN_LOG_ERROR_IF (volkResult != VK_SUCCESS, -1,
+                "Failed to load the Vulkan loader");
+#endif
+
         auto supportedExtensions = getSupportedExtensions ();
         auto supportedLayers     = getSupportedLayers ();
 
@@ -126,6 +132,9 @@ namespace slrd {
                     config.engineVersion.minor, config.engineVersion.patch),
             .apiVersion = VK_API_VERSION_1_0
         };
+
+        vkapi->apiVersion = VK_API_VERSION_1_0;
+
         VkInstanceCreateInfo info = {
             .sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO,
             .pNext = NULL,
@@ -138,6 +147,10 @@ namespace slrd {
 
         VK_WRAP_RETURN_LOGERROR (vkCreateInstance (&info, nullptr, &vkapi->instance), -1,
                 "Failed to create VkInstance");
+
+#if SLRD_VULKAN_USE_VOLK
+        volkLoadInstance (vkapi->instance);
+#endif
 
         if (config.debug) {
 #if SLRD_VULKAN_DEBUG_MESSENGER_ENABLED

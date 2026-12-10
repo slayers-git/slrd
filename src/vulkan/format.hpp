@@ -4,7 +4,7 @@
 #define __SLRD_VULKAN_FORMAT_HPP__
 
 #include "debug.hpp"
-#include <vulkan/vulkan.hpp>
+#include "compat.hpp"
 
 #include <slrd/format.hpp>
 

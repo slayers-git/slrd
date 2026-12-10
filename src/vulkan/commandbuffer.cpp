@@ -11,7 +11,7 @@
 #include "commandpool.hpp"
 #include "vulkan/format.hpp"
 #include "vulkan/pipelinelayout.hpp"
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 #include "uniformset.hpp"
 

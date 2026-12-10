@@ -7,6 +7,7 @@
 #include "../error.hpp"
 
 #include <slrd/config.hpp>
+#include "compat.hpp"
 
 #include <vulkan/vk_enum_string_helper.h>
 

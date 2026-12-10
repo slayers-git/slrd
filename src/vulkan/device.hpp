@@ -7,7 +7,7 @@
 #include "vulkan/factory.hpp"
 #include <map>
 #include <slrd/device.hpp>
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 #include <vk_mem_alloc.h>
 #include "descpoolmanager.hpp"

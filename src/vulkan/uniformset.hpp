@@ -8,7 +8,7 @@
 #include "vulkan/deviceobject.hpp"
 #include <slrd/uniformset.hpp>
 
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 namespace slrd {
     class VKPipelineLayout;

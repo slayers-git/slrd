@@ -13,7 +13,7 @@
 
 #include <deque>
 #include <vector>
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 #include <rocket/rocket.hpp>
 

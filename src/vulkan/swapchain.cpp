@@ -4,7 +4,7 @@
 #include "debug.hpp"
 #include "vulkan/error.hpp"
 #include <algorithm>
-#include <vulkan/vulkan_core.h>
+#include "compat.hpp"
 
 #include "device.hpp"
 #include "vulkan/format.hpp"

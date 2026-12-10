@@ -9,7 +9,7 @@
 #include <cstdint>
 #include <unordered_map>
 #include <vector>
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 #include <cstring>
 
 #include <atomic>

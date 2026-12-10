@@ -5,7 +5,7 @@
 #include "shader.hpp"
 #include "renderpass.hpp"
 #include "vulkan/error.hpp"
-#include <vulkan/vulkan_core.h>
+#include "compat.hpp"
 #include "uniformset.hpp"
 
 namespace slrd {

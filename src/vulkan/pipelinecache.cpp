@@ -6,12 +6,11 @@
 #include "device.hpp"
 #include "vulkan/error.hpp"
 #include <filesystem>
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 #include "helper/atomicfile.hpp"
 
 #include <fstream>
-#include <vulkan/vulkan_core.h>
 
 namespace slrd {
     VKPipelineCache::~VKPipelineCache() noexcept {

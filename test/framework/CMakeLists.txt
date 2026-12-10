@@ -34,7 +34,14 @@ target_include_directories (imgui PRIVATE
     ${IMGUI_PATH}
     ${SDL2_INCLUDE_DIRS})
 
-target_link_libraries (slrdframework Vulkan::Vulkan
+if (SLRD_VULKAN_ENABLED AND SLRD_VULKAN_USE_VOLK)
+    target_compile_definitions (imgui PRIVATE IMGUI_IMPL_VULKAN_USE_VOLK)
+    target_include_directories (imgui PRIVATE
+        ${SLRD_VOLK_PATH}
+        ${Vulkan_INCLUDE_DIRS})
+endif ()
+
+target_link_libraries (slrdframework
     slrd::slrd
     ${SDL2_LIBRARIES}
     imgui)

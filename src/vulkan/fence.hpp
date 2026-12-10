@@ -8,7 +8,7 @@
 #include "slrd/fence.hpp"
 #include "vulkan/deviceobject.hpp"
 #include "vulkan/factory.hpp"
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 namespace slrd {
     class VKDevice;

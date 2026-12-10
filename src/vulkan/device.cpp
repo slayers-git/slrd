@@ -196,6 +196,10 @@ namespace slrd {
         result = vkCreateDevice (m_physicalDevice, &dvcInfo, nullptr, &m_device);
         RETURN_LOG_ERROR_IF (result != VK_SUCCESS, -1, "Failed to create VkDevice");
 
+#if SLRD_VULKAN_USE_VOLK
+        volkLoadDevice (m_device);
+#endif
+
         /* The rest are dependent on the features */
         m_pipelineShaderStages = VK_PIPELINE_STAGE_VERTEX_SHADER_BIT |
                     VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT |
@@ -211,6 +215,15 @@ namespace slrd {
         vmaInfo.physicalDevice = m_physicalDevice;
         vmaInfo.instance = vkapi->instance;
         vmaInfo.device = m_device;
+        vmaInfo.vulkanApiVersion = vkapi->apiVersion;
+
+#if SLRD_VULKAN_USE_VOLK
+        VmaVulkanFunctions pfns {};
+        result = vmaImportVulkanFunctionsFromVolk(&vmaInfo, &pfns);
+        RETURN_LOG_ERROR_IF(result != VK_SUCCESS, -1,
+                "VMA Failed to load functions from volk");
+        vmaInfo.pVulkanFunctions = &pfns;
+#endif
 
         result = vmaCreateAllocator (&vmaInfo, &m_vma);
         RETURN_LOG_ERROR_IF (result != VK_SUCCESS, -1, "Failed to create VmaAllocator");

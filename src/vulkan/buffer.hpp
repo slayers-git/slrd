@@ -11,7 +11,7 @@
 #include <memory>
 #include <slrd/buffer.hpp>
 
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 namespace slrd {
     class VKDevice;

@@ -5,7 +5,7 @@
 
 #include <memory>
 #include <slrd/api.hpp>
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 #include <slrd/pipeline.hpp>
 

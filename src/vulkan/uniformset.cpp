@@ -5,7 +5,7 @@
 #include "pipeline.hpp"
 #include "pipelinelayout.hpp"
 #include "vulkan/buffer.hpp"
-#include <vulkan/vulkan_core.h>
+#include "compat.hpp"
 
 #include "sampler.hpp"
 #include "texture.hpp"

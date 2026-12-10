@@ -8,6 +8,8 @@ include (GNUInstallDirs)
 option (SLRD_DEBUG "Enable debug assertions" FALSE)
 option (SLRD_VULKAN_ENABLED "Enable vulkan backend" TRUE)
 option (SLRD_VULKAN_DEBUG "Enable vulkan debug layers" TRUE)
+option (SLRD_VULKAN_USE_VOLK
+    "Use volk as the Vulkan loader" ON)
 option (SLRD_TESTS "Compile tests" FALSE)
 option (SLRD_INSTALL "Install slrd" FALSE)
 
@@ -20,9 +22,11 @@ option (SLRD_RESOURCE_PROFILER "Enable the resource usage profiler" ON)
 # Bundled libraries
 option (SLRD_USE_VENDOR_VMA "Use bundled VMA" ON)
 option (SLRD_USE_VENDOR_SPIRV_REFLECT "Use bundled SPIRV-Reflect" ON)
+option (SLRD_USE_VENDOR_VOLK "Use bundled volk" ON)
 
 set (SLRD_VMA_PATH "" CACHE PATH "Path to VulkanMemoryAllocator")
 set (SLRD_SPIRV_REFLECT_PATH "" CACHE PATH "Path to SPIRV-Reflect")
+set (SLRD_VOLK_PATH "" CACHE PATH "Path to volk")
 
 set (SLRD_VERSION ${CMAKE_PROJECT_VERSION})
 
@@ -115,6 +119,26 @@ if (SLRD_VULKAN_ENABLED)
 
     find_package (Vulkan REQUIRED)
 
+    if (SLRD_VULKAN_USE_VOLK)
+        message ("Using volk to load Vulkan")
+
+        if (SLRD_USE_VENDOR_VOLK)
+            set (SLRD_VOLK_PATH "${PROJECT_SOURCE_DIR}/vendor/volk")
+        else ()
+            if (NOT SLRD_VOLK_PATH)
+                message (FATAL_ERROR
+                    "Build is set to not use the vendor-provided volk, but no user-defined path was provided")
+            endif ()
+        endif ()
+
+        if (NOT IS_DIRECTORY ${SLRD_VOLK_PATH})
+            message (FATAL_ERROR "SLRD_VOLK_PATH (${SLRD_VOLK_PATH}) doesn't exist!")
+        endif ()
+
+        add_library (volk OBJECT ${SLRD_VOLK_PATH}/volk.c)
+        target_include_directories (volk PRIVATE ${Vulkan_INCLUDE_DIRS})
+    endif ()
+
     target_include_directories (slrd PRIVATE
         $<BUILD_INTERFACE:${SLRD_SPIRV_REFLECT_PATH}>
         $<BUILD_INTERFACE:${SLRD_VMA_PATH}>
@@ -123,10 +147,20 @@ if (SLRD_VULKAN_ENABLED)
     # include_directories (vendor/rocket)
 
     add_library (vulkan_memory_allocator OBJECT src/vulkan/vma.cpp)
-    target_include_directories (vulkan_memory_allocator PRIVATE ${SLRD_VMA_PATH})
+    target_include_directories (vulkan_memory_allocator PRIVATE
+        ${SLRD_VMA_PATH}
+        ${PROJECT_BINARY_DIR}/generated)
     target_compile_options (vulkan_memory_allocator
         PRIVATE $<$<CXX_COMPILER_ID:Clang>:-Wno-nullability-completeness>)
-    target_link_libraries (vulkan_memory_allocator PRIVATE Vulkan::Vulkan)
+    if (SLRD_VULKAN_USE_VOLK)
+        # vma.cpp includes (through compat.hpp) volk.h, which in turn
+        # includes the Vulkan headers
+        target_include_directories (vulkan_memory_allocator PRIVATE
+            ${SLRD_VOLK_PATH}
+            ${Vulkan_INCLUDE_DIRS})
+    else ()
+        target_link_libraries (vulkan_memory_allocator PRIVATE Vulkan::Vulkan)
+    endif ()
 
     add_library (xxhash OBJECT vendor/xxHash/xxhash.c)
     target_include_directories (xxhash PRIVATE vendor/xxHash)
@@ -141,9 +175,17 @@ if (SLRD_VULKAN_ENABLED)
         $<TARGET_OBJECTS:spirv_reflect>
         $<TARGET_OBJECTS:vulkan_memory_allocator>
     )
-    target_link_libraries (slrd
-        PUBLIC Vulkan::Vulkan
-    )
+    if (SLRD_VULKAN_USE_VOLK)
+        target_sources (slrd PRIVATE $<TARGET_OBJECTS:volk>)
+
+        target_include_directories (slrd PUBLIC ${Vulkan_INCLUDE_DIRS})
+        target_include_directories (slrd PRIVATE ${SLRD_VOLK_PATH})
+
+        # dlopen() for volk
+        target_link_libraries (slrd PUBLIC ${CMAKE_DL_LIBS})
+    else ()
+        target_link_libraries (slrd PUBLIC Vulkan::Vulkan)
+    endif ()
 endif ()
 
 if (SLRD_TESTS)

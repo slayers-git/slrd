@@ -7,7 +7,7 @@
 #include "vulkan/resource.hpp"
 #include <slrd/shader.hpp>
 #include <vector>
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 #include "pipelinemanager.hpp"
 
 

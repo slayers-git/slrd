@@ -9,7 +9,7 @@
 #include "vulkan/factory.hpp"
 #include "vulkan/resource.hpp"
 #include <utility>
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 #include <vk_mem_alloc.h>
 
 namespace slrd {

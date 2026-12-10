@@ -23,6 +23,7 @@ namespace slrd {
      * Global state that is used by the Vulkan backend */
     struct VulkanData {
         VkInstance instance;
+        uint32_t   apiVersion;
 
 #define __DECLARE_PFN_NAME(__Name) \
         PFN_ ## __Name __Name

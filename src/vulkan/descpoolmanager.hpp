@@ -5,7 +5,7 @@
 
 #include <span>
 #include <vector>
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 #include <array>
 
 namespace slrd {

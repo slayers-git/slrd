@@ -1,3 +1,4 @@
+#include "compat.hpp"
 #include "debug.hpp"
 #include <slrd/platform/vulkan.hpp>
 

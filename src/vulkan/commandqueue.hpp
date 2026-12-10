@@ -9,7 +9,7 @@
 #include "vulkan/resource.hpp"
 #include <slrd/commandqueue.hpp>
 #include <vector>
-#include <vulkan/vulkan.h>
+#include "compat.hpp"
 
 namespace slrd {
     class VKDevice;
